@@ -143,6 +143,7 @@ class SiteTests(unittest.TestCase):
     def test_code_blocks_labelled_at_build(self) -> None:
         page = (SITE / "projects" / "s2t" / "index.html").read_text()
         self.assertIn('<div class="language-docs-shell highlight"><pre data-lang="shell">', page)
+        page = (SITE / "projects" / "s2t" / "reference" / "s2t-diff" / "index.html").read_text()
         self.assertIn('<pre data-lang="diff">', page)
         self.assertIn('<span class="g g-Changed">~ password</span>', page)
         labelled = postprocess.CODE_BLOCK.sub(
