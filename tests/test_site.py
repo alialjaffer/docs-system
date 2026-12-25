@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -305,6 +306,7 @@ class WikiLinkTests(unittest.TestCase):
 class BrandCompilerTests(unittest.TestCase):
     def write(self, data: dict) -> Path:
         folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, True)
         (folder / "icon.svg").write_text("<svg/>")
         (folder / "brand.json").write_text(json.dumps({"fonts": {"text": "X"}, "icon": "icon.svg", **data}))
         return folder / "brand.json"
