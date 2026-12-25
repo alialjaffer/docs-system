@@ -321,10 +321,13 @@ def rewrite_links(page: Path, base: Path, entry: dict) -> None:
             return match.group(0)
         path, _, anchor = target.partition("#")
         rel = posixpath.normpath(posixpath.join(page_dir, path))
-        if not rel.startswith("..") and (base / rel).exists():
-            if posixpath.basename(path) == "README.md" and (base / rel).with_name("index.md").exists():
-                target = path[: -len("README.md")] + "index.md" + (f"#{anchor}" if anchor else "")
-            return f"{bang}[{label}]({target}{title})"
+        if not rel.startswith(".."):
+            if (base / rel).exists():
+                return f"{bang}[{label}]({target}{title})"
+            name = posixpath.basename(path)
+            if name.lower() == "readme.md" and (base / rel).with_name("index.md").exists():
+                target = path[: -len(name)] + "index.md" + (f"#{anchor}" if anchor else "")
+                return f"{bang}[{label}]({target}{title})"
         repo_rel = posixpath.normpath(posixpath.join(entry["path"], rel))
         if bang:
             url = f"https://raw.githubusercontent.com/{repo}/{branch}/{repo_rel}"
@@ -356,9 +359,9 @@ def case_study_link(entry: dict) -> str:
 
 def normalize(base: Path, entry: dict, kind: str) -> None:
     if kind == "projects":
-        readme = next((p for p in base.glob("*") if p.name.lower() == "readme.md"), None)
-        if readme and not (base / "index.md").exists():
-            readme.rename(base / "index.md")
+        for readme in sorted(base.rglob("*"), reverse=True):
+            if readme.is_file() and readme.name.lower() == "readme.md" and not readme.with_name("index.md").exists():
+                readme.rename(readme.with_name("index.md"))
         if not (base / "index.md").exists():
             title = entry.get("title", entry["slug"].replace("-", " ").title())
             (base / "index.md").write_text(f"# {title}\n\n{entry.get('description', '')}\n")
@@ -680,7 +683,7 @@ def assemble() -> tuple[Path, list[og.Card]]:
     for page in BUILD.rglob("*.md"):
         page.write_text(use_docs_lexers(page.read_text()))
     inject_home(BUILD, config)
-    write_index(BUILD, config, "projects", "Projects", "Docs for the projects in this homelab: the cluster, a spending tracker, an OpenZiti operator, and s2t.")
+    write_index(BUILD, config, "projects", "Projects", "Docs for the projects in this homelab: the cluster, a spending tracker, an OpenZiti operator, s2t, knfg, seshR, and subBar.")
     write_index(BUILD, config, "courses", "Courses", "Long-form courses built around one project or one skill path.")
     cards = label_pages(BUILD, config)
     brand_styles = "".join(f"  - {s if s.startswith('http') else f'assets/brand/{s}?v={version}'}\n" for s in identity.stylesheets)

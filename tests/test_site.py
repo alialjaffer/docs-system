@@ -22,7 +22,7 @@ import brand  # noqa: E402
 import fetch  # noqa: E402
 import postprocess  # noqa: E402
 import provenance  # noqa: E402
-from build import convert_callouts, process_wiki  # noqa: E402
+from build import convert_callouts, label_pages, normalize, process_wiki, rewrite_links  # noqa: E402
 
 
 class Links(HTMLParser):
@@ -300,6 +300,29 @@ class WikiLinkTests(unittest.TestCase):
             self.assertIn("[reindex](/reindex/)", (root / "notes.md").read_text())
             backlinks = json.loads((root / "assets" / "backlinks.json").read_text())
             self.assertEqual(backlinks["/notes/"], [{"title": "Re index", "url": "/reindex/"}])
+
+
+class NestedReadmeTests(unittest.TestCase):
+    def test_nested_readme_gets_directory_card_path_and_index_link(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "projects" / "sample"
+            gallery = base / "docs" / "screenshots"
+            gallery.mkdir(parents=True)
+            (base / "README.md").write_text("# Sample\n\nSee [gallery](docs/screenshots/README.md).\n")
+            (gallery / "README.md").write_text("# Gallery\n\n[Back](../../README.md).\n")
+            entry = {"slug": "sample", "title": "Sample", "repo": "owner/sample", "branch": "main", "path": ".", "description": "Sample app."}
+            normalize(base, entry, "projects")
+            for page in base.rglob("*.md"):
+                rewrite_links(page, base, entry)
+            cards = label_pages(root, {"projects": [entry]})
+            self.assertTrue((gallery / "index.md").exists())
+            self.assertFalse((gallery / "README.md").exists())
+            self.assertIn("(docs/screenshots/index.md)", (base / "index.md").read_text())
+            self.assertIn("(../../index.md)", (gallery / "index.md").read_text())
+            card_paths = {card.path for card in cards}
+            self.assertIn("projects/sample/docs/screenshots", card_paths)
+            self.assertNotIn("projects/sample/docs/screenshots/README", card_paths)
 
 
 class BrandCompilerTests(unittest.TestCase):
