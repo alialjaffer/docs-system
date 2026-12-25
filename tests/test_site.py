@@ -255,8 +255,7 @@ class SiteTests(unittest.TestCase):
     def test_page_uses_brand_head(self) -> None:
         page = (SITE / "projects" / "homelab" / "index.html").read_text()
         raw = json.loads((ROOT / "brand" / "brand.json").read_text())
-        self.assertIn(f'rel="icon" href="../../assets/brand/{raw.get("favicon", raw["icon"])}?v=', page)
-        self.assertIn(f'src="../../assets/brand/{raw["icon"]}?v=', page)
+        self.assertIn(f'rel="icon" href="../../assets/brand/{raw["favicon"]}?v=', page)
         for name in ("family=Inter", "JetBrains"):
             self.assertNotIn(name, page)
         self.assertNotIn('data-md-color-primary="indigo"', page)
@@ -307,8 +306,8 @@ class BrandCompilerTests(unittest.TestCase):
     def write(self, data: dict) -> Path:
         folder = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, folder, True)
-        (folder / "icon.svg").write_text("<svg/>")
-        (folder / "brand.json").write_text(json.dumps({"fonts": {"text": "X"}, "icon": "icon.svg", **data}))
+        (folder / "favicon.svg").write_text("<svg/>")
+        (folder / "brand.json").write_text(json.dumps({"fonts": {"text": "X"}, "favicon": "favicon.svg", **data}))
         return folder / "brand.json"
 
     def test_missing_required_key(self) -> None:
@@ -357,21 +356,18 @@ class BrandCompilerTests(unittest.TestCase):
             "type": {"body_size": "17px", "heading_rule": False, "label_font": "code"},
         })))
         for line in ("--brand-body-size: 17px;", "--brand-heading-rule: 0;", "--brand-wash-a: #ff00ff;",
-                     "--brand-wash-a-strength: 30%;", "--brand-grain-opacity: 0.5;", "--brand-font-label: var(--brand-font-code);"):
+                     "--brand-wash-a-strength: 30%;", "--brand-grain-opacity: 0.5;", "--brand-panel-edge: #0000ff;", "--brand-alert-edge: #0000ff;", "--brand-font-label: var(--brand-font-code);"):
             self.assertIn(line, painted)
         for bad in ({"type": {"body_size": "big"}}, {"type": {"leading": "2"}}, {"shape": {"surfaces": "glossy"}}):
             with self.assertRaises(SystemExit):
                 brand.load(self.write({"light": good, "night": good, **bad}))
 
-    def test_night_shadow_is_soft_and_logo_swaps(self) -> None:
+    def test_night_shadow_is_soft(self) -> None:
         good = {"paper": "#ffffff", "ink": "#000000", "accent": "#0000ff"}
         path = self.write({"light": good, "night": good, "shape": {"shadow": True}})
         css = brand.css(brand.load(path))
         self.assertEqual(css.count("rgba(0, 0, 0, 0.06)"), 2)
         self.assertEqual(css.count("rgba(0, 0, 0, 0.08)"), 2)
-        self.assertIn("--brand-logo-reversed: none;", css)
-        (path.parent / "icon-reversed.svg").write_text("<svg/>")
-        self.assertIn('--brand-logo-reversed: url("brand/icon-reversed.svg");', brand.css(brand.load(path)))
 
 
 if __name__ == "__main__":

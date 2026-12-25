@@ -51,9 +51,9 @@ CI checkouts need full history. Set `fetch-depth: 0` on `actions/checkout`. The 
 
 ## Brand
 
-The brand lives in `brand/`. It is a vendored copy of `export/` from the `main` branch of the private `branding` repo. Nothing else hard-codes a colour, font, radius or shadow.
+The brand lives in `brand/`. It is a vendored copy of `export/docs/` from the `main` branch of the private `branding` repo. Nothing else hard-codes a colour, font, radius or shadow.
 
-- `brand/brand.json` and `brand/icon.svg` hold the colours, fonts, font stylesheets, and icon.
+- `brand/brand.json` holds the colours, fonts and font stylesheets. The header shows the site name without a logo.
 - `brand.py` compiles the brand into `brand.css` and the Giscus themes. Optional `syntax` (code colours per mode) and `shape` (radius, label size, shadow, heading font) default to the old square, shadowless look when absent.
 - `assets/theme.css` maps `--brand-*` onto the theme variables. It holds no colours or font names.
 - `templates/giscus.css.tmpl` maps the brand onto the Giscus variables.
@@ -64,7 +64,7 @@ Only `paper`, `ink`, and `accent` are required per mode. The compiler derives th
 
 Change the theme in the `branding` repo (`make export`) and push its `main`. That's all: CI runs `make brand` before every build, authenticated as the `update-manifests-homelab` GitHub App (secret `HOMELAB_APP_KEY`). The daily run also redeploys when branding `main` has moved, because its commit is part of the deploy key.
 
-To preview locally, run `make brand` (it sparse-clones `export/` from branding `main` into `brand/`), then `make build`, and check the pages in light and night mode.
+To preview locally, run `make brand` (it sparse-clones `export/docs/` from branding `main` into `brand/`), then `make build`, and check the pages in light and night mode.
 
 ## Definitions, Home, Contact
 
@@ -101,7 +101,7 @@ sources.yaml     projects and courses: repo, branch, path
 fetch.py         clones the repos and copies the docs
 build.py         assembles the tree, rewrites links, writes nav and indexes
 brand.py         compiles brand/ into brand.css and the Giscus themes
-brand/           brand.json and icon (vendored from the branding repo)
+brand/           brand.json, fonts and preview card kit (vendored from the branding repo)
 check_sources.py validates sources.yaml
 content/en/      Home, Contact, Definitions, Four Hats overview
 assets/          shared JS and CSS (theme.css maps the brand onto the theme)

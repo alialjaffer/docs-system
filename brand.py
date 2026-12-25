@@ -18,7 +18,7 @@ OPTIONAL = ("paper_2", "paper_3", "ink_strong", "ink_soft", "ink_faint", "rule",
 SYNTAX = ("bg", "text", "keyword", "function", "string", "number", "type", "comment", "punctuation")
 SHAPE_DEFAULTS = {
     "radius": "0", "radius_lg": "0", "label_size": "11px", "shadow": False, "headings": "text",
-    "surfaces": "outline", "washes": False, "grain": False, "logo_size": "24px",
+    "surfaces": "outline", "washes": False, "grain": False,
 }
 TYPE_DEFAULTS = {
     "body_size": "0.8rem", "h1_size": "1.7em", "h2_size": "1.3em", "h3_size": "1.1em",
@@ -55,7 +55,6 @@ class Brand:
     type: dict[str, object]
     fonts: dict[str, str]
     stylesheets: list[str]
-    logo: str
     favicon: str
     source: Path
 
@@ -119,7 +118,7 @@ def resolve_shape(raw: dict) -> dict[str, object]:
     unknown = set(shape) - set(SHAPE_DEFAULTS)
     if unknown:
         raise SystemExit(f"brand.json: unknown shape keys: {', '.join(sorted(unknown))}")
-    for key in ("radius", "radius_lg", "label_size", "logo_size"):
+    for key in ("radius", "radius_lg", "label_size"):
         if not isinstance(shape[key], str) or not SIZE.match(shape[key]):
             raise SystemExit(f"brand.json: shape.{key} must be 0 or a px size like 12px, got {shape[key]!r}")
     if shape["headings"] not in ("text", "display"):
@@ -153,11 +152,9 @@ def load(path: Path = BRAND_DIR / "brand.json") -> Brand:
     if not fonts.get("text"):
         raise SystemExit("brand.json: fonts.text is required")
     fonts = {"text": fonts["text"], "code": fonts.get("code", fonts["text"]), "display": fonts.get("display", fonts["text"])}
-    icon = raw.get("icon")
-    favicon = raw.get("favicon", icon)
-    for key, name in (("icon", icon), ("favicon", favicon)):
-        if not name or not (path.parent / name).is_file():
-            raise SystemExit(f"brand.json: {key} file not found: {name}")
+    favicon = raw.get("favicon")
+    if not favicon or not (path.parent / favicon).is_file():
+        raise SystemExit(f"brand.json: favicon file not found: {favicon}")
     modes = {mode: resolve(raw, mode) for mode in MODES}
     return Brand(
         modes=modes,
@@ -166,7 +163,6 @@ def load(path: Path = BRAND_DIR / "brand.json") -> Brand:
         type=resolve_type(raw),
         fonts=fonts,
         stylesheets=list(raw.get("stylesheets", [])),
-        logo=icon,
         favicon=favicon,
         source=path.parent,
     )
@@ -190,11 +186,6 @@ def shadow(colours: dict[str, str], on: bool) -> str:
     return f"0 1px 2px rgba({r}, {g}, {b}, 0.06), 0 6px 18px rgba({r}, {g}, {b}, 0.08)"
 
 
-def logo_reversed(brand: Brand) -> str:
-    """Slate scheme swaps the header mark for icon-reversed.svg when the brand ships one."""
-    return 'url("brand/icon-reversed.svg")' if (brand.source / "icon-reversed.svg").is_file() else "none"
-
-
 def surfaces(colours: dict[str, str], filled: bool) -> dict[str, str]:
     """Outline is the hairline look (rules, bold active items); filled is the painted one (tinted fills, soft cards)."""
     if not filled:
@@ -203,6 +194,7 @@ def surfaces(colours: dict[str, str], filled: bool) -> dict[str, str]:
             "nav-active-bg": "transparent", "nav-active-weight": "700",
             "code-inline-bg": colours["paper_2"], "code-inline-fg": colours["code"],
             "panel-bg": colours["paper"], "panel-border": colours["rule"], "panel-edge": colours["ink"], "panel-edge-width": "2px",
+            "alert-bg": colours["paper"], "alert-edge": colours["ink"],
             "button-bg": "transparent", "button-fg": colours["ink"], "button-border": colours["ink"],
             "button-hover-fg": colours["accent_ink"], "button-hover-border": colours["accent_ink"],
         }
@@ -210,8 +202,9 @@ def surfaces(colours: dict[str, str], filled: bool) -> dict[str, str]:
         "header-bg": mix(colours["paper"], 88, "transparent"), "header-blur": "blur(10px)", "card-bg": colours["paper_2"],
         "nav-active-bg": mix(colours["accent"], 22, "transparent"), "nav-active-weight": "600",
         "code-inline-bg": mix(colours["accent"], 18, colours["paper_2"]), "code-inline-fg": colours["ink"],
-        "panel-bg": mix(colours["complement"], 18, colours["paper_2"]), "panel-border": "transparent",
-        "panel-edge": colours["complement"], "panel-edge-width": "4px",
+        "panel-bg": mix(colours["accent"], 14, colours["paper_2"]), "panel-border": "transparent",
+        "panel-edge": colours["accent"], "panel-edge-width": "4px",
+        "alert-bg": mix(colours["complement"], 14, colours["paper_2"]), "alert-edge": colours["complement"],
         "button-bg": colours["accent_fill"], "button-fg": colours["on_accent"], "button-border": "transparent",
         "button-hover-fg": colours["on_accent"], "button-hover-border": colours["ink"],
     }
@@ -226,15 +219,13 @@ def mode_properties(brand: Brand, mode: str) -> str:
     strengths = WASH_STRENGTH[mode] if brand.shape["washes"] else (0, 0, 0)
     lines += "".join(f"  --brand-wash-{w}-strength: {p}%;\n" for w, p in zip("abc", strengths))
     lines += f"  --brand-grain-opacity: {GRAIN_OPACITY[mode] if brand.shape['grain'] else 0};\n"
-    if mode == "night":
-        lines += f"  --brand-logo-reversed: {logo_reversed(brand)};\n"
     return lines
 
 
 def css(brand: Brand) -> str:
     families = "".join(f"  --brand-font-{name}: {font_stack(name, family)};\n" for name, family in brand.fonts.items())
     families += f"  --brand-font-heading: var(--brand-font-{brand.shape['headings']});\n"
-    families += "".join(f"  --brand-{key.replace('_', '-')}: {brand.shape[key]};\n" for key in ("radius", "radius_lg", "label_size", "logo_size"))
+    families += "".join(f"  --brand-{key.replace('_', '-')}: {brand.shape[key]};\n" for key in ("radius", "radius_lg", "label_size"))
     families += f"  --brand-font-label: var(--brand-font-{brand.type['label_font']});\n"
     families += "".join(f"  --brand-{key.replace('_', '-')}: {brand.type[key]};\n"
                         for key in ("body_size", "h1_size", "h2_size", "h3_size", "heading_weight", "display_settings", "label_track"))
