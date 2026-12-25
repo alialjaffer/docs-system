@@ -8,6 +8,7 @@ from pathlib import Path
 
 ARTICLE = re.compile(r'(<article class="md-content__inner md-typeset">)(.*?)(</article>)', re.S)
 SVG_IMG = re.compile(r'<img\b[^>]*\bsrc="[^"]*\.svg"[^>]*>')
+RASTER_IMG = re.compile(r'<img\b[^>]*\bsrc="[^"]*\.(?:webp|png|jpe?g)"[^>]*>')
 CODE_BLOCK = re.compile(
     r'(<div class="(?:language-(?P<lang>[^\s"]+) )?highlight">)'
     r'(?:<span class="filename">(?P<title>.*?)</span>)?<pre>'
@@ -22,9 +23,24 @@ DIAGRAM_TOOLS = (
 )
 
 
-def diagram_shell(img: re.Match[str], first: bool = False) -> str:
+def lazy_attrs(tag: str, first: bool) -> str:
     attrs = ' decoding="async"' if first else ' decoding="async" loading="lazy"'
-    tag = re.sub(r"\s*/?>$", lambda end: attrs + end.group(0), img.group(0))
+    return re.sub(r"\s*/?>$", lambda end: attrs + end.group(0), tag)
+
+
+def raster_images(body: str) -> str:
+    count = 0
+
+    def shell(img: re.Match[str]) -> str:
+        nonlocal count
+        count += 1
+        return lazy_attrs(img.group(0), first=count == 1)
+
+    return RASTER_IMG.sub(shell, body)
+
+
+def diagram_shell(img: re.Match[str], first: bool = False) -> str:
+    tag = lazy_attrs(img.group(0), first)
     return (
         '<div class="diagram-zoom"><div class="diagram-viewport"><div class="diagram-canvas">'
         f"{tag}"
@@ -55,6 +71,7 @@ def enhance(page_html: str, url: str, backlinks: dict[str, list[dict[str, str]]]
         # The first diagram can be the LCP image, so it stays eager.
         diagrams = []
         body = SVG_IMG.sub(lambda img: diagram_shell(img, first=not diagrams.append(1) and len(diagrams) == 1), match.group(2))
+        body = raster_images(body)
         body = CODE_BLOCK.sub(code_label, body)
         if backlinks.get(url):
             body += backlinks_box(backlinks[url])

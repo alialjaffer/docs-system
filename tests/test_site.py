@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -21,7 +22,7 @@ import brand  # noqa: E402
 import fetch  # noqa: E402
 import postprocess  # noqa: E402
 import provenance  # noqa: E402
-from build import convert_callouts  # noqa: E402
+from build import convert_callouts, process_wiki  # noqa: E402
 
 
 class Links(HTMLParser):
@@ -85,6 +86,11 @@ class SiteTests(unittest.TestCase):
         self.assertIn("slides-hint", page)
         self.assertTrue(len(list((SITE / "four-hats" / "slides").glob("ep*.html"))) >= 27)
 
+    def test_hover_previews_written(self) -> None:
+        preview = json.loads((SITE / "definitions" / "rest" / "preview.json").read_text())
+        self.assertEqual(preview["title"], "REST")
+        self.assertIn("REST is a style of API design", preview["body"])
+
     def test_definitions_manifest(self) -> None:
         slugs = json.loads((SITE / "definitions.json").read_text())
         self.assertIn("aws/security-iam", slugs)
@@ -140,6 +146,16 @@ class SiteTests(unittest.TestCase):
         self.assertIn('<img alt="a" src="a.svg" decoding="async" />', shelled)
         self.assertIn('<img alt="b" src="b.svg" decoding="async" loading="lazy" />', shelled)
 
+    def test_raster_images_load_lazily_except_first(self) -> None:
+        processed = postprocess.enhance(
+            '<article class="md-content__inner md-typeset">'
+            '<img alt="a" src="a.webp" /><img alt="b" src="b.png" /></article>',
+            "/x/",
+            {},
+        )
+        self.assertIn('<img alt="a" src="a.webp" decoding="async" />', processed)
+        self.assertIn('<img alt="b" src="b.png" decoding="async" loading="lazy" />', processed)
+
     def test_code_blocks_labelled_at_build(self) -> None:
         page = (SITE / "projects" / "s2t" / "index.html").read_text()
         self.assertIn('<div class="language-docs-shell highlight"><pre data-lang="shell">', page)
@@ -181,6 +197,13 @@ class SiteTests(unittest.TestCase):
         self.assertIn("return 301 /four-hats/", conf)
         self.assertIn("rewrite ^/courses/four-hats/", conf)
 
+    def test_slide_fonts_cached(self) -> None:
+        headers = (ROOT / "deploy" / "cloudflare" / "_headers").read_text()
+        self.assertIn("/four-hats/slides/fonts/*\n  ! Cache-Control\n  Cache-Control: public, max-age=86400\n", headers)
+        conf = (ROOT / "deploy" / "nginx.conf").read_text()
+        self.assertIn('location ^~ /four-hats/slides/fonts/ {', conf)
+        self.assertIn('add_header Cache-Control "public, max-age=86400" always;', conf)
+
     def test_sitemap_and_404(self) -> None:
         self.assertTrue((SITE / "sitemap.xml").exists())
         self.assertTrue((SITE / "404.html").exists())
@@ -206,6 +229,11 @@ class SiteTests(unittest.TestCase):
         self.assertTrue(dates)
         for path, date in dates.items():
             self.assertRegex(date, r"^\d{4}-\d{2}-\d{2}$", path)
+
+    def test_theme_css_leaves_brand_sizes_to_brand_json(self) -> None:
+        theme = (ROOT / "assets" / "theme.css").read_text()
+        for name in ("body-size", "h1-size", "h2-size", "h3-size", "label-size"):
+            self.assertNotIn(f"--brand-{name}:", theme)
 
     def test_brand_css(self) -> None:
         css = (SITE / "assets" / "brand.css").read_text()
@@ -246,6 +274,9 @@ class SiteTests(unittest.TestCase):
         self.assertIn("Ali Aljaffer", page)
         self.assertNotIn("Made with", page)
 
+    def test_comments_client_waits_for_viewport(self) -> None:
+        self.assertIn("IntersectionObserver", (SITE / "assets" / "comments.js").read_text())
+
     def test_giscus_themes(self) -> None:
         reference = json.loads((ROOT / "tests" / "giscus_vars.json").read_text())
         for mode, names in reference.items():
@@ -258,9 +289,23 @@ class SiteTests(unittest.TestCase):
             self.assertRegex(comments, rf"https://docs\.alialjaffer\.com/assets/giscus-{mode}\.css\?v=[0-9a-f]{{10}}")
 
 
+class WikiLinkTests(unittest.TestCase):
+    def test_wikilink_keeps_index_in_page_name(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets").mkdir()
+            (root / "reindex.md").write_text("# Re index\n\nSee [[notes]].\n")
+            (root / "notes.md").write_text("# Notes\n\nSee [[reindex]].\n")
+            process_wiki(root)
+            self.assertIn("[reindex](/reindex/)", (root / "notes.md").read_text())
+            backlinks = json.loads((root / "assets" / "backlinks.json").read_text())
+            self.assertEqual(backlinks["/notes/"], [{"title": "Re index", "url": "/reindex/"}])
+
+
 class BrandCompilerTests(unittest.TestCase):
     def write(self, data: dict) -> Path:
         folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, True)
         (folder / "favicon.svg").write_text("<svg/>")
         (folder / "brand.json").write_text(json.dumps({"fonts": {"text": "X"}, "favicon": "favicon.svg", **data}))
         return folder / "brand.json"
