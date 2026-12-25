@@ -1,4 +1,4 @@
-"""Draw the link preview card for every page from brand/og/ (fonts, plate, icon) and the brand colours."""
+"""Draw the link preview card for every page from brand/og/ (fonts and plate) and the brand colours."""
 from __future__ import annotations
 
 import os
@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, PAD, PLATE_H, FADE = 1200, 630, 64, 190, 70
-KIT_FILES = ("Fraunces.ttf", "Karla.ttf", "SplineSansMono.ttf", "plate.jpg", "icon.png")
+KIT_FILES = ("display.ttf", "text.ttf", "code.ttf", "plate.jpg")
 
 
 @dataclass(frozen=True)
@@ -47,11 +47,9 @@ def backdrop(kit: Path, paper: tuple, wash_a: tuple, wash_c: tuple, ink_soft: tu
     for y in range(PLATE_H - FADE, PLATE_H):
         fd.line((0, y, W, y), fill=round(255 * (PLATE_H - y) / FADE))
     im.paste(plate, (0, 0), fade)
-    icon = Image.open(kit / "icon.png").convert("RGBA").resize((40, 40), Image.LANCZOS)
-    im.paste(icon, (PAD, PLATE_H + 28), icon)
     d = ImageDraw.Draw(im)
-    mono = font(kit, "SplineSansMono.ttf", 22)
-    x = PAD + 54
+    mono = font(kit, "code.ttf", 22)
+    x = PAD
     for ch in eyebrow:
         d.text((x, PLATE_H + 36), ch, font=mono, fill=ink_soft)
         x += d.textlength(ch, font=mono) + 22 * 0.14
@@ -80,12 +78,12 @@ def render(kit: Path, colours: dict[str, str], eyebrow: str, card: Card) -> Imag
     im = backdrop(kit, tone("paper"), tone("wash_a"), tone("wash_c"), tone("ink_soft"), eyebrow).copy()
     d = ImageDraw.Draw(im)
     size = 58 if len(card.title) > 42 else 76
-    blocks = [(line, font(kit, "Fraunces.ttf", size), tone("ink_strong"), round(size * 1.1)) for line in wrap(d, card.title, font(kit, "Fraunces.ttf", size), 2)]
+    blocks = [(line, font(kit, "display.ttf", size), tone("ink_strong"), round(size * 1.1)) for line in wrap(d, card.title, font(kit, "display.ttf", size), 2)]
     if card.description:
-        face = font(kit, "Karla.ttf", 28)
+        face = font(kit, "text.ttf", 28)
         blocks += [(line, face, tone("ink_soft"), 39) for line in wrap(d, card.description, face, 2)]
     if card.section:
-        face = font(kit, "SplineSansMono.ttf", 22)
+        face = font(kit, "code.ttf", 22)
         blocks += [(line, face, tone("ink_soft"), 31) for line in wrap(d, card.section, face, 1)]
     gaps = sum(1 for i in range(1, len(blocks)) if blocks[i][1] is not blocks[i - 1][1])
     y = H - 52 - sum(b[3] for b in blocks) - 14 * gaps

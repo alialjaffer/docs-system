@@ -144,8 +144,9 @@ body::before {
   letter-spacing: 0;
 }
 
-.md-header__button.md-logo :is(img, svg) {
-  height: var(--brand-logo-size);
+.md-header__button.md-logo,
+.md-nav__button.md-logo {
+  display: none;
 }
 
 .md-tabs {
@@ -191,10 +192,6 @@ body::before {
 
 .md-tabs__item--active .md-tabs__link {
   color: var(--brand-ink-strong);
-}
-
-[data-md-color-scheme="slate"] .md-logo img {
-  content: var(--brand-logo-reversed);
 }
 
 .md-sidebar--primary {
