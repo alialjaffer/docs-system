@@ -145,6 +145,16 @@ class SiteTests(unittest.TestCase):
         self.assertIn('<img alt="a" src="a.svg" decoding="async" />', shelled)
         self.assertIn('<img alt="b" src="b.svg" decoding="async" loading="lazy" />', shelled)
 
+    def test_raster_images_load_lazily_except_first(self) -> None:
+        processed = postprocess.enhance(
+            '<article class="md-content__inner md-typeset">'
+            '<img alt="a" src="a.webp" /><img alt="b" src="b.png" /></article>',
+            "/x/",
+            {},
+        )
+        self.assertIn('<img alt="a" src="a.webp" decoding="async" />', processed)
+        self.assertIn('<img alt="b" src="b.png" decoding="async" loading="lazy" />', processed)
+
     def test_code_blocks_labelled_at_build(self) -> None:
         page = (SITE / "projects" / "s2t" / "index.html").read_text()
         self.assertIn('<div class="language-docs-shell highlight"><pre data-lang="shell">', page)
