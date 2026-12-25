@@ -229,6 +229,11 @@ class SiteTests(unittest.TestCase):
         for path, date in dates.items():
             self.assertRegex(date, r"^\d{4}-\d{2}-\d{2}$", path)
 
+    def test_theme_css_leaves_brand_sizes_to_brand_json(self) -> None:
+        theme = (ROOT / "assets" / "theme.css").read_text()
+        for name in ("body-size", "h1-size", "h2-size", "h3-size", "label-size"):
+            self.assertNotIn(f"--brand-{name}:", theme)
+
     def test_brand_css(self) -> None:
         css = (SITE / "assets" / "brand.css").read_text()
         raw = json.loads((ROOT / "brand" / "brand.json").read_text())

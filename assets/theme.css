@@ -1,10 +1,5 @@
 :root,
 [data-md-color-scheme] {
-  --brand-body-size: 0.85rem;
-  --brand-h1-size: 2rem;
-  --brand-h2-size: 1.28rem;
-  --brand-h3-size: 1rem;
-  --brand-label-size: 0.6rem;
   --brand-nav-size: 0.64rem;
   --brand-code-bar-height: 30px;
   --md-text-font: var(--brand-font-text);
