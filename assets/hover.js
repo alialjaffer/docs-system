@@ -23,46 +23,12 @@
     if (card?.matches(":popover-open")) card.hidePopover();
   }
 
-  function cleanText(element) {
-    if (!element) return "";
-    const clone = element.cloneNode(true);
-    clone.querySelectorAll(".headerlink").forEach((node) => node.remove());
-    return clone.textContent.trim();
-  }
-
-  const WORD_LIMIT = 40;
-  const SKIP = "table, pre, .highlight, .md-source-file, .backlinks, .admonition-title, details > summary";
-
-  function isTagLine(element) {
-    return [...element.childNodes].every((node) =>
-      node.nodeType === Node.ELEMENT_NODE ? node.tagName === "CODE" : !node.textContent.trim(),
-    );
-  }
-
-  function snippet(article) {
-    const parts = [];
-    let count = 0;
-    for (const element of article.querySelectorAll("p, li")) {
-      if (element.closest(SKIP) || (element.matches("p") && element.closest("li")) || isTagLine(element)) continue;
-      const words = cleanText(element).split(/\s+/).filter(Boolean);
-      if (!words.length) continue;
-      const room = WORD_LIMIT - count;
-      parts.push(words.length > room ? words.slice(0, room).join(" ") + "..." : words.join(" "));
-      count += Math.min(words.length, room);
-      if (count >= WORD_LIMIT) break;
-    }
-    return parts.join(" · ");
-  }
-
   async function load(url) {
     if (cache.has(url)) return cache.get(url);
-    const response = await fetch(url, { headers: { Accept: "text/html" } });
-    const text = await response.text();
-    const doc = new DOMParser().parseFromString(text, "text/html");
-    const article = doc.querySelector(".md-content__inner") || doc.querySelector("article");
-    const title = cleanText(article?.querySelector("h1")) || url;
-    const body = article ? snippet(article) : "";
-    const result = { title, body };
+    const response = await fetch(url.replace(/\/?$/, "/") + "preview.json");
+    if (!response.ok) throw new Error(`preview ${response.status}`);
+    const { title, body } = await response.json();
+    const result = { title: title || url, body };
     cache.set(url, result);
     return result;
   }

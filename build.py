@@ -25,6 +25,7 @@ import brand
 import fetch
 import og
 import postprocess
+import previews
 import provenance
 from frontmatter import join_meta, split_meta
 
@@ -708,6 +709,7 @@ def run() -> None:
         raise SystemExit(result.stdout + result.stderr)
     print(result.stdout.strip().splitlines()[-1])
     print(f"{postprocess.run(SITE, SITE / 'assets' / 'backlinks.json')} pages enhanced")
+    print(f"{previews.write_all(SITE)} hover previews")
     eyebrow = SITE_URL.split("://", 1)[1].upper()
     count = og.write_all(brand.BRAND_DIR / "og", brand.load().modes["light"], eyebrow, cards, SITE)
     print(f"{count} preview cards")

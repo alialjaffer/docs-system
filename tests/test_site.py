@@ -85,6 +85,11 @@ class SiteTests(unittest.TestCase):
         self.assertIn("slides-hint", page)
         self.assertTrue(len(list((SITE / "four-hats" / "slides").glob("ep*.html"))) >= 27)
 
+    def test_hover_previews_written(self) -> None:
+        preview = json.loads((SITE / "definitions" / "rest" / "preview.json").read_text())
+        self.assertEqual(preview["title"], "REST")
+        self.assertIn("REST is a style of API design", preview["body"])
+
     def test_definitions_manifest(self) -> None:
         slugs = json.loads((SITE / "definitions.json").read_text())
         self.assertIn("aws/security-iam", slugs)
