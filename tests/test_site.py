@@ -52,6 +52,11 @@ class SiteTests(unittest.TestCase):
         for name in ("Blogs", "Notes", "Graph"):
             self.assertNotIn(f'md-tabs__link">\n        {name}', page)
 
+    def test_sidebar_keeps_section_links(self) -> None:
+        page = (SITE / "definitions" / "status-code" / "index.html").read_text()
+        sidebar = page.split("md-sidebar--primary", 1)[1].split("md-sidebar--secondary", 1)[0]
+        self.assertIn("component", sidebar)
+
     def test_every_source_built(self) -> None:
         config = fetch.load()
         for entry in config.get("projects", []):
