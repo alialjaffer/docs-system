@@ -20,6 +20,22 @@ projects:
     branch: main
     path: .
     case_study: s2t
+  - slug: knfg
+    title: knfg
+    repo: aliAljaffer/knfg
+    branch: main
+    path: .
+  - slug: seshr
+    title: seshR
+    repo: aliAljaffer/seshR
+    branch: main
+    path: .
+  - slug: subbar
+    title: subBar
+    repo: aliAljaffer/subBar
+    branch: main
+    path: .
+    exclude: [Resources]
 courses:
   - slug: four-hats
     title: Four Hats

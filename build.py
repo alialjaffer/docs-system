@@ -680,7 +680,7 @@ def assemble() -> tuple[Path, list[og.Card]]:
     for page in BUILD.rglob("*.md"):
         page.write_text(use_docs_lexers(page.read_text()))
     inject_home(BUILD, config)
-    write_index(BUILD, config, "projects", "Projects", "Docs for the projects in this homelab: the cluster, a spending tracker, an OpenZiti operator, and s2t.")
+    write_index(BUILD, config, "projects", "Projects", "Docs for the projects in this homelab: the cluster, a spending tracker, an OpenZiti operator, s2t, knfg, seshR, and subBar.")
     write_index(BUILD, config, "courses", "Courses", "Long-form courses built around one project or one skill path.")
     cards = label_pages(BUILD, config)
     brand_styles = "".join(f"  - {s if s.startswith('http') else f'assets/brand/{s}?v={version}'}\n" for s in identity.stylesheets)
