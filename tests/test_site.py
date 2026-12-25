@@ -201,6 +201,13 @@ class SiteTests(unittest.TestCase):
         self.assertIn("return 301 /four-hats/", conf)
         self.assertIn("rewrite ^/courses/four-hats/", conf)
 
+    def test_slide_fonts_cached(self) -> None:
+        headers = (ROOT / "deploy" / "cloudflare" / "_headers").read_text()
+        self.assertIn("/four-hats/slides/fonts/*\n  ! Cache-Control\n  Cache-Control: public, max-age=86400\n", headers)
+        conf = (ROOT / "deploy" / "nginx.conf").read_text()
+        self.assertIn('location ^~ /four-hats/slides/fonts/ {', conf)
+        self.assertIn('add_header Cache-Control "public, max-age=86400" always;', conf)
+
     def test_sitemap_and_404(self) -> None:
         self.assertTrue((SITE / "sitemap.xml").exists())
         self.assertTrue((SITE / "404.html").exists())

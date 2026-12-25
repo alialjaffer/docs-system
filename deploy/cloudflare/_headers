@@ -28,3 +28,7 @@
 /four-hats/slides/*
   ! Content-Security-Policy-Report-Only
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://umami.alialjaffer.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://umami.alialjaffer.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+/four-hats/slides/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
