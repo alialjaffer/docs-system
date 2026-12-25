@@ -252,6 +252,9 @@ class SiteTests(unittest.TestCase):
         self.assertIn("Ali Aljaffer", page)
         self.assertNotIn("Made with", page)
 
+    def test_comments_client_waits_for_viewport(self) -> None:
+        self.assertIn("IntersectionObserver", (SITE / "assets" / "comments.js").read_text())
+
     def test_giscus_themes(self) -> None:
         reference = json.loads((ROOT / "tests" / "giscus_vars.json").read_text())
         for mode, names in reference.items():
