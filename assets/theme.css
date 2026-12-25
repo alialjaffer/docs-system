@@ -492,6 +492,11 @@ body::before {
   box-shadow: var(--brand-shadow);
 }
 
+.md-typeset :is(.admonition, details):is(.warning, .caution, .danger, .error, .failure, .bug) {
+  border-left-color: var(--brand-alert-edge);
+  background-color: var(--brand-alert-bg);
+}
+
 .md-typeset :is(.admonition, details) > :is(.admonition-title, summary)::before,
 .md-typeset :is(.admonition, details) > :is(.admonition-title, summary)::after {
   background-color: var(--brand-ink);

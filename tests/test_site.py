@@ -311,7 +311,7 @@ class BrandCompilerTests(unittest.TestCase):
             "type": {"body_size": "17px", "heading_rule": False, "label_font": "code"},
         })))
         for line in ("--brand-body-size: 17px;", "--brand-heading-rule: 0;", "--brand-wash-a: #ff00ff;",
-                     "--brand-wash-a-strength: 30%;", "--brand-grain-opacity: 0.5;", "--brand-font-label: var(--brand-font-code);"):
+                     "--brand-wash-a-strength: 30%;", "--brand-grain-opacity: 0.5;", "--brand-panel-edge: #0000ff;", "--brand-alert-edge: #0000ff;", "--brand-font-label: var(--brand-font-code);"):
             self.assertIn(line, painted)
         for bad in ({"type": {"body_size": "big"}}, {"type": {"leading": "2"}}, {"shape": {"surfaces": "glossy"}}):
             with self.assertRaises(SystemExit):

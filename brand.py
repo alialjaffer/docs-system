@@ -194,6 +194,7 @@ def surfaces(colours: dict[str, str], filled: bool) -> dict[str, str]:
             "nav-active-bg": "transparent", "nav-active-weight": "700",
             "code-inline-bg": colours["paper_2"], "code-inline-fg": colours["code"],
             "panel-bg": colours["paper"], "panel-border": colours["rule"], "panel-edge": colours["ink"], "panel-edge-width": "2px",
+            "alert-bg": colours["paper"], "alert-edge": colours["ink"],
             "button-bg": "transparent", "button-fg": colours["ink"], "button-border": colours["ink"],
             "button-hover-fg": colours["accent_ink"], "button-hover-border": colours["accent_ink"],
         }
@@ -201,8 +202,9 @@ def surfaces(colours: dict[str, str], filled: bool) -> dict[str, str]:
         "header-bg": mix(colours["paper"], 88, "transparent"), "header-blur": "blur(10px)", "card-bg": colours["paper_2"],
         "nav-active-bg": mix(colours["accent"], 22, "transparent"), "nav-active-weight": "600",
         "code-inline-bg": mix(colours["accent"], 18, colours["paper_2"]), "code-inline-fg": colours["ink"],
-        "panel-bg": mix(colours["complement"], 18, colours["paper_2"]), "panel-border": "transparent",
-        "panel-edge": colours["complement"], "panel-edge-width": "4px",
+        "panel-bg": mix(colours["accent"], 14, colours["paper_2"]), "panel-border": "transparent",
+        "panel-edge": colours["accent"], "panel-edge-width": "4px",
+        "alert-bg": mix(colours["complement"], 14, colours["paper_2"]), "alert-edge": colours["complement"],
         "button-bg": colours["accent_fill"], "button-fg": colours["on_accent"], "button-border": "transparent",
         "button-hover-fg": colours["on_accent"], "button-hover-border": colours["ink"],
     }
