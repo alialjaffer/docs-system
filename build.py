@@ -80,7 +80,7 @@ theme:
       accent: custom
       media: "(prefers-color-scheme: dark)"
       toggle: {{icon: material/weather-sunny, name: Day}}
-  features: [navigation.tabs, navigation.top, navigation.prune, content.code.copy, content.code.annotate]
+  features: [navigation.tabs, navigation.top, content.code.copy, content.code.annotate]
 markdown_extensions:
   - admonition
   - pymdownx.details
