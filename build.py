@@ -224,6 +224,11 @@ def heading_anchors(text: str) -> dict[str, str]:
     return found
 
 
+def route_of(path: Path, root: Path) -> str:
+    rel = path.relative_to(root).with_suffix("").as_posix()
+    return "" if rel == "index" else rel.removesuffix("/index")
+
+
 def process_wiki(root: Path) -> None:
     files = sorted(root.rglob("*.md"))
     index: dict[str, Path] = {}
@@ -253,7 +258,7 @@ def process_wiki(root: Path) -> None:
                 raise SystemExit(f"{path.name}: missing wikilink target: {target}")
             page = index[target] if target else path
             label = (match.group(3) or heading or target).strip()
-            url = f"/{page.relative_to(root).with_suffix('').as_posix().removesuffix('index')}"
+            url = f"/{route_of(page, root)}"
             url = url.rstrip("/") + "/"
             fragment = ""
             if heading:
@@ -264,7 +269,7 @@ def process_wiki(root: Path) -> None:
                     raise SystemExit(f"{path.name}: missing heading '{heading}' in {page.name}")
                 fragment = f"#{anchor}"
             if page != path:
-                source = f"/{path.relative_to(root).with_suffix('').as_posix().removesuffix('index')}"
+                source = f"/{route_of(path, root)}"
                 entry = {"title": titles[path], "url": source.rstrip("/") + "/"}
                 bucket = backlinks.setdefault(url, [])
                 if entry not in bucket:

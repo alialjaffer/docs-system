@@ -21,7 +21,7 @@ import brand  # noqa: E402
 import fetch  # noqa: E402
 import postprocess  # noqa: E402
 import provenance  # noqa: E402
-from build import convert_callouts  # noqa: E402
+from build import convert_callouts, process_wiki  # noqa: E402
 
 
 class Links(HTMLParser):
@@ -287,6 +287,19 @@ class SiteTests(unittest.TestCase):
         comments = (SITE / "projects" / "homelab" / "index.html").read_text()
         for mode in ("light", "dark"):
             self.assertRegex(comments, rf"https://docs\.alialjaffer\.com/assets/giscus-{mode}\.css\?v=[0-9a-f]{{10}}")
+
+
+class WikiLinkTests(unittest.TestCase):
+    def test_wikilink_keeps_index_in_page_name(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets").mkdir()
+            (root / "reindex.md").write_text("# Re index\n\nSee [[notes]].\n")
+            (root / "notes.md").write_text("# Notes\n\nSee [[reindex]].\n")
+            process_wiki(root)
+            self.assertIn("[reindex](/reindex/)", (root / "notes.md").read_text())
+            backlinks = json.loads((root / "assets" / "backlinks.json").read_text())
+            self.assertEqual(backlinks["/notes/"], [{"title": "Re index", "url": "/reindex/"}])
 
 
 class BrandCompilerTests(unittest.TestCase):
