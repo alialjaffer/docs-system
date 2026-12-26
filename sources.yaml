@@ -36,6 +36,12 @@ projects:
     branch: main
     path: .
     exclude: [Resources]
+  - slug: tvbar
+    title: tvBar
+    repo: aliAljaffer/tvBar
+    branch: main
+    path: .
+    exclude: [Resources]
 courses:
   - slug: four-hats
     title: Four Hats
