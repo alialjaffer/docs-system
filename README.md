@@ -1,6 +1,16 @@
-# Docs System
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/dark.png">
+    <img src="docs/logo/light.png" alt="docs-system" width="660">
+  </picture>
+</h1>
 
 Site builder for `docs.alialjaffer.com`. Zensical builds the site. Each project and course page is fetched from its own repository at build time.
+
+
+![Build one docs site from every repo](docs/screenshots/overview.webp)
+
+*The picture uses made-up data.*
 
 ## Commands
 
